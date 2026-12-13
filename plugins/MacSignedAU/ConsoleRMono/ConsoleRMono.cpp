@@ -1,0 +1,573 @@
+/*
+*	File:		ConsoleRMono.cpp
+*	
+*	Version:	1.0
+* 
+*	Created:	11/19/26
+*	
+*	Copyright:  Copyright © 2026 Airwindows, Airwindows uses the MIT license
+* 
+*	Disclaimer:	IMPORTANT:  This Apple software is supplied to you by Apple Computer, Inc. ("Apple") in 
+*				consideration of your agreement to the following terms, and your use, installation, modification 
+*				or redistribution of this Apple software constitutes acceptance of these terms.  If you do 
+*				not agree with these terms, please do not use, install, modify or redistribute this Apple 
+*				software.
+*
+*				In consideration of your agreement to abide by the following terms, and subject to these terms, 
+*				Apple grants you a personal, non-exclusive license, under Apple's copyrights in this 
+*				original Apple software (the "Apple Software"), to use, reproduce, modify and redistribute the 
+*				Apple Software, with or without modifications, in source and/or binary forms; provided that if you 
+*				redistribute the Apple Software in its entirety and without modifications, you must retain this 
+*				notice and the following text and disclaimers in all such redistributions of the Apple Software. 
+*				Neither the name, trademarks, service marks or logos of Apple Computer, Inc. may be used to 
+*				endorse or promote products derived from the Apple Software without specific prior written 
+*				permission from Apple.  Except as expressly stated in this notice, no other rights or 
+*				licenses, express or implied, are granted by Apple herein, including but not limited to any 
+*				patent rights that may be infringed by your derivative works or by other works in which the 
+*				Apple Software may be incorporated.
+*
+*				The Apple Software is provided by Apple on an "AS IS" basis.  APPLE MAKES NO WARRANTIES, EXPRESS OR 
+*				IMPLIED, INCLUDING WITHOUT LIMITATION THE IMPLIED WARRANTIES OF NON-INFRINGEMENT, MERCHANTABILITY 
+*				AND FITNESS FOR A PARTICULAR PURPOSE, REGARDING THE APPLE SOFTWARE OR ITS USE AND OPERATION ALONE 
+*				OR IN COMBINATION WITH YOUR PRODUCTS.
+*
+*				IN NO EVENT SHALL APPLE BE LIABLE FOR ANY SPECIAL, INDIRECT, INCIDENTAL OR CONSEQUENTIAL 
+*				DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS 
+*				OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) ARISING IN ANY WAY OUT OF THE USE, 
+*				REPRODUCTION, MODIFICATION AND/OR DISTRIBUTION OF THE APPLE SOFTWARE, HOWEVER CAUSED AND WHETHER 
+*				UNDER THEORY OF CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR OTHERWISE, EVEN 
+*				IF APPLE HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*
+*/
+/*=============================================================================
+	ConsoleRMono.cpp
+	
+=============================================================================*/
+#include "ConsoleRMono.h"
+
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+AUDIOCOMPONENT_ENTRY(AUBaseFactory, ConsoleRMono)
+
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//	ConsoleRMono::ConsoleRMono
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ConsoleRMono::ConsoleRMono(AudioUnit component)
+	: AUEffectBase(component)
+{
+	CreateElements();
+	Globals()->UseIndexedParameters(kNumberOfParameters);
+	
+	SetParameter(kParam_MDE, kDefaultValue_ParamMDE );
+	SetParameter(kParam_SMO, kDefaultValue_ParamSMO );
+	SetParameter(kParam_HIP, kDefaultValue_ParamHIP );
+	SetParameter(kParam_MOR, kDefaultValue_ParamMOR );
+	SetParameter(kParam_RAT, kDefaultValue_ParamRAT );
+	SetParameter(kParam_ATK, kDefaultValue_ParamATK );
+	SetParameter(kParam_RLS, kDefaultValue_ParamRLS );
+	
+	SetParameter(kParam_HIG, kDefaultValue_ParamHIG );
+	SetParameter(kParam_HIF, kDefaultValue_ParamHIF );
+	SetParameter(kParam_HIQ, kDefaultValue_ParamHIQ );
+	SetParameter(kParam_HMG, kDefaultValue_ParamHMG );
+	SetParameter(kParam_HMF, kDefaultValue_ParamHMF );
+	SetParameter(kParam_HMQ, kDefaultValue_ParamHMQ );
+	SetParameter(kParam_LSG, kDefaultValue_ParamLSG );
+	SetParameter(kParam_LSF, kDefaultValue_ParamLSF );
+	SetParameter(kParam_LSQ, kDefaultValue_ParamLSQ );
+	
+	SetParameter(kParam_FAD, kDefaultValue_ParamFAD );
+	
+#if AU_DEBUG_DISPATCHER
+	mDebugDispatcher = new AUDebugDispatcher (this);
+#endif
+	
+}
+
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//	ConsoleRMono::GetParameterValueStrings
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ComponentResult			ConsoleRMono::GetParameterValueStrings(AudioUnitScope		inScope,
+                                                                AudioUnitParameterID	inParameterID,
+                                                                CFArrayRef *		outStrings)
+{
+        
+    return kAudioUnitErr_InvalidProperty;
+}
+
+
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//	ConsoleRMono::GetParameterInfo
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ComponentResult			ConsoleRMono::GetParameterInfo(AudioUnitScope		inScope,
+                                                        AudioUnitParameterID	inParameterID,
+                                                        AudioUnitParameterInfo	&outParameterInfo )
+{
+	ComponentResult result = noErr;
+
+	outParameterInfo.flags = 	kAudioUnitParameterFlag_IsWritable
+						|		kAudioUnitParameterFlag_IsReadable;
+    
+    if (inScope == kAudioUnitScope_Global) {
+        switch(inParameterID)
+        {
+			case kParam_MDE:
+                AUBase::FillInParameterName (outParameterInfo, kParameterMDEName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamMDE;
+                break;
+			case kParam_SMO:
+                AUBase::FillInParameterName (outParameterInfo, kParameterSMOName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamSMO;
+                break;
+			case kParam_HIP:
+                AUBase::FillInParameterName (outParameterInfo, kParameterHIPName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamHIP;
+                break;
+            case kParam_MOR:
+                AUBase::FillInParameterName (outParameterInfo, kParameterMORName, false);
+  				outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+				outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamMOR;
+                break;
+            case kParam_RAT:
+                AUBase::FillInParameterName (outParameterInfo, kParameterRATName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamRAT;
+                break;
+            case kParam_ATK:
+                AUBase::FillInParameterName (outParameterInfo, kParameterATKName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamATK;
+                break;
+            case kParam_RLS:
+                AUBase::FillInParameterName (outParameterInfo, kParameterRLSName, false);
+ 				outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+				outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamRLS;
+                break;
+            case kParam_HIG:
+                AUBase::FillInParameterName (outParameterInfo, kParameterHIGName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamHIG;
+                break;
+            case kParam_HIF:
+                AUBase::FillInParameterName (outParameterInfo, kParameterHIFName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamHIF;
+                break;
+            case kParam_HIQ:
+                AUBase::FillInParameterName (outParameterInfo, kParameterHIQName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamHIQ;
+                break;
+            case kParam_HMG:
+                AUBase::FillInParameterName (outParameterInfo, kParameterHMGName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamHMG;
+                break;
+            case kParam_HMF:
+                AUBase::FillInParameterName (outParameterInfo, kParameterHMFName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamHMF;
+                break;
+            case kParam_HMQ:
+                AUBase::FillInParameterName (outParameterInfo, kParameterHMQName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamHMQ;
+                break;
+            case kParam_LSG:
+                AUBase::FillInParameterName (outParameterInfo, kParameterLSGName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamLSG;
+                break;
+            case kParam_LSF:
+                AUBase::FillInParameterName (outParameterInfo, kParameterLSFName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamLSF;
+                break;
+            case kParam_LSQ:
+                AUBase::FillInParameterName (outParameterInfo, kParameterLSQName, false);
+                outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamLSQ;
+                break;
+            case kParam_FAD:
+                AUBase::FillInParameterName (outParameterInfo, kParameterFADName, false);
+  				outParameterInfo.unit = kAudioUnitParameterUnit_Generic;
+                outParameterInfo.minValue = 0.0;
+                outParameterInfo.maxValue = 1.0;
+                outParameterInfo.defaultValue = kDefaultValue_ParamFAD;
+                break;
+			default:
+                result = kAudioUnitErr_InvalidParameter;
+                break;
+            }
+	} else {
+        result = kAudioUnitErr_InvalidParameter;
+    }
+    
+
+
+	return result;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//	ConsoleRMono::GetPropertyInfo
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ComponentResult			ConsoleRMono::GetPropertyInfo (AudioUnitPropertyID	inID,
+                                                        AudioUnitScope		inScope,
+                                                        AudioUnitElement	inElement,
+                                                        UInt32 &		outDataSize,
+                                                        Boolean &		outWritable)
+{
+	return AUEffectBase::GetPropertyInfo (inID, inScope, inElement, outDataSize, outWritable);
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//	ConsoleRMono::GetProperty
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ComponentResult			ConsoleRMono::GetProperty(	AudioUnitPropertyID inID,
+                                                        AudioUnitScope 		inScope,
+                                                        AudioUnitElement 	inElement,
+                                                        void *			outData )
+{
+	return AUEffectBase::GetProperty (inID, inScope, inElement, outData);
+}
+
+//	ConsoleRMono::Initialize
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ComponentResult ConsoleRMono::Initialize()
+{
+    ComponentResult result = AUEffectBase::Initialize();
+    if (result == noErr)
+        Reset(kAudioUnitScope_Global, 0);
+    return result;
+}
+
+#pragma mark ____ConsoleRMonoEffectKernel
+
+
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//	ConsoleRMono::ConsoleRMonoKernel::Reset()
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void		ConsoleRMono::ConsoleRMonoKernel::Reset()
+{
+	for (int x = 0; x < bezier_total; x++) bezier[x] = 0.0;
+	//Control Smoothing
+	bezier[bezierThresh] = bezier[bezierThresh_A] = bezier[bezierThresh_B] = bezier[bezierThresh_C] = 2.0;
+	bezier[bezierHighF] = bezier[bezierHighF_A] = bezier[bezierHighF_B] = bezier[bezierHighF_C] = 0.75;
+	bezier[bezierHighQ] = bezier[bezierHighQ_A] = bezier[bezierHighQ_B] = bezier[bezierHighQ_C] = 0.25;
+	bezier[bezierMidF] = bezier[bezierMidF_A] = bezier[bezierMidF_B] = bezier[bezierMidF_C] = 0.025;
+	bezier[bezierMidQ] = bezier[bezierMidQ_A] = bezier[bezierMidQ_B] = bezier[bezierMidQ_C] = 0.25;
+	bezier[bezierLowF] = bezier[bezierLowF_A] = bezier[bezierLowF_B] = bezier[bezierLowF_C] = 0.00005;
+	bezier[bezierLowQ] = bezier[bezierLowQ_A] = bezier[bezierLowQ_B] = bezier[bezierLowQ_C] = 0.25;
+	bezier[bezierMbpPad] = bezier[bezierMbpPad_A] = bezier[bezierMbpPad_B] = bezier[bezierMbpPad_C] = 1.0;
+	//Parameters that might be trouble if starting up at 0.0
+	
+	rbSampleL = 0.0;
+	
+	for (int x = 0; x < bez_total; x++) bezComp[x] = 0.0;
+	//Dynamics3
+	
+	for(int x = 0; x < mbp_total; x++) mbp[x] = 0.0;
+	
+	for (int x = 0; x < bip_total; x++) bip[x] = 0.0;
+	bip_delta = 0.0;
+	
+	fpdL = 1.0; while (fpdL < 16386) fpdL = rand()*UINT32_MAX;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//	ConsoleRMono::ConsoleRMonoKernel::Process
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void		ConsoleRMono::ConsoleRMonoKernel::Process(	const Float32 	*inSourceP,
+                                                    Float32		 	*inDestP,
+                                                    UInt32 			inFramesToProcess,
+                                                    UInt32			inNumChannels, 
+                                                    bool			&ioSilence )
+{
+	UInt32 nPrescanFrames = inFramesToProcess;
+	const Float32 *prescan = inSourceP;
+	double highestSample = 0.0;
+	while (nPrescanFrames-- > 0) {
+		if (highestSample < fabs(*prescan)) highestSample = fabs(*prescan);
+		prescan += inNumChannels;
+	} //this is the prescan for Dynamics4
+	
+	UInt32 nSampleFrames = inFramesToProcess;
+	const Float32 *sourceP = inSourceP;
+	Float32 *destP = inDestP;
+	double overallscale = 1.0;
+	overallscale /= 48000.0;
+	overallscale *= GetSampleRate();
+	bool oversample = (overallscale < 1.2);
+	double bezierRez = fmax(pow((1.0-GetParameter( kParam_SMO ))*0.25,3.0)/overallscale,0.00001); 
+	int stepped = 999999; if (bezierRez > 0.000001) stepped = (int)(1.0/bezierRez); bezierRez = 0.99999999/stepped;
+	const double bezierTrim = 1.0-(bezierRez*((double)stepped/(stepped+1.0)));
+	//manages the overall Bezier control smoothing system plugin-wide	
+	
+	double bezRez = fmax(pow((1.0-GetParameter( kParam_ATK ))*0.4,4.0)/overallscale,0.0001); 
+	bezRez /= (2.0/pow(overallscale,0.5-((overallscale-1.0)*0.0375)));
+	stepped = 999999; if (bezRez > 0.000001) stepped = (int)(1.0/bezRez);
+	bezRez = 0.99999999 / stepped;
+	const double bezTrim = 1.0-(bezRez*((double)stepped/(stepped+1.0)));
+	double sloRez = fmax(pow((1.0-GetParameter( kParam_RLS ))*0.4,4.0)/overallscale,0.00001);
+	sloRez /= (2.0/pow(overallscale,0.5-((overallscale-1.0)*0.0375)));
+	double pluginMode = GetParameter( kParam_MDE );
+ 	//Dynamics4 stepped elements
+	
+	while (nSampleFrames-- > 0) {
+		double inputSampleL = *sourceP;
+		if (fabs(inputSampleL)<1.18e-23) inputSampleL = fpdL * 1.18e-17;
+
+		if (pluginMode > 0.5) {
+            double dryL = inputSampleL;
+            if (inputSampleL > 1.0) inputSampleL = 1.0;
+            else if (inputSampleL > 0.0) inputSampleL = -expm1((log1p(-inputSampleL) * 0.6180339887498949));
+            if (inputSampleL < -1.0) inputSampleL = -1.0;
+            else if (inputSampleL < 0.0) inputSampleL = expm1((log1p(inputSampleL) * 0.6180339887498949));
+			bip[bip_dvLA] = dryL - inputSampleL; // these are derivatives: raw clip is position
+			bip[bip_dvLB] = bip[bip_pvLA]-bip[bip_dvLA]; bip[bip_pvLA] = bip[bip_dvLA];//velocity
+			bip[bip_dvLC] = bip[bip_pvLB]-bip[bip_dvLB]; bip[bip_pvLB] = bip[bip_dvLB];//acceleration
+			bip[bip_dvLD] = bip[bip_pvLC]-bip[bip_dvLC]; bip[bip_pvLC] = bip[bip_dvLC];//jerk
+			double bip_dvE = bip[bip_pvLD]-bip[bip_dvLD]; bip[bip_pvLD] = bip[bip_dvLD];//snap
+			inputSampleL *= (1.0+(fabs(bip[bip_dvLC])*0.0618)+(fabs(bip[bip_dvLD])*-0.05982)+(fabs(bip_dvE)*0.0206));
+						
+            if (pluginMode < 1.0f) {
+                inputSampleL = (dryL*(1.0-((pluginMode-0.5)*2.0))) + (inputSampleL*((pluginMode-0.5)*2.0));
+            }
+        } //engage pluginMode, buss		
+		
+		//begin Bezier control smoothing engine
+		bezier[bezier_cycle] += bezierRez;
+		if (bezier[bezier_cycle] > bezierTrim) {bezier[bezier_cycle] = 0.0;
+			bezier[bezierRetroB_C] =  bezier[bezierRetroB_B];  bezier[bezierRetroB_B] =  bezier[bezierRetroB_A];
+			bezier[bezierHigh_C] =  bezier[bezierHigh_B];  bezier[bezierHigh_B] =  bezier[bezierHigh_A];
+			bezier[bezierHmid_C] =  bezier[bezierHmid_B];  bezier[bezierHmid_B] =  bezier[bezierHmid_A];
+			bezier[bezierLow_C] =  bezier[bezierLow_B];  bezier[bezierLow_B] =  bezier[bezierLow_A];
+			bezier[bezierMbpPad_C] =  bezier[bezierMbpPad_B];  bezier[bezierMbpPad_B] =  bezier[bezierMbpPad_A];
+			bezier[bezierHighF_C] =  bezier[bezierHighF_B];  bezier[bezierHighF_B] =  bezier[bezierHighF_A];
+			bezier[bezierMidF_C] =  bezier[bezierMidF_B];  bezier[bezierMidF_B] =  bezier[bezierMidF_A];
+			bezier[bezierLowF_C] =  bezier[bezierLowF_B];  bezier[bezierLowF_B] =  bezier[bezierLowF_A];
+			bezier[bezierHighQ_C] =  bezier[bezierHighQ_B];  bezier[bezierHighQ_B] =  bezier[bezierHighQ_A];
+			bezier[bezierMidQ_C] =  bezier[bezierMidQ_B];  bezier[bezierMidQ_B] =  bezier[bezierMidQ_A];
+			bezier[bezierLowQ_C] =  bezier[bezierLowQ_B];  bezier[bezierLowQ_B] =  bezier[bezierLowQ_A];
+			bezier[bezierThresh_C]= bezier[bezierThresh_B];bezier[bezierThresh_B]= bezier[bezierThresh_A];
+			bezier[bezierRatio_C] = bezier[bezierRatio_B]; bezier[bezierRatio_B] = bezier[bezierRatio_A];
+			bezier[bezierMore_C] =  bezier[bezierMore_B];  bezier[bezierMore_B] =  bezier[bezierMore_A];
+			bezier[bezierGainL_C] = bezier[bezierGainL_B]; bezier[bezierGainL_B] = bezier[bezierGainL_A];
+			//one of these bucket brigade lines for every smoothed control
+			//begin smoothed control calculations	
+			
+			bezier[bezierRetroB_A] = pow(GetParameter( kParam_HIP )*0.5,2.0)/overallscale;
+			//RetroBass
+			bezier[bezierHigh_A] = GetParameter( kParam_HIG );
+			bezier[bezierHighF_A] = (pow(GetParameter( kParam_HIF )+0.618,2.0))/overallscale;
+			bezier[bezierHighQ_A] = 0.51-(GetParameter( kParam_HIQ )*((bezier[bezierHigh_A]*0.125)+0.875)*0.5);
+			if (bezier[bezierHigh_A] > 0.0) bezier[bezierHigh_A] = sqrt((pow(bezier[bezierHigh_A],3.0)/bezier[bezierHighF_A])/bezier[bezierHighQ_A]);
+			if (oversample) bezier[bezierHighF_A] *= 0.5;
+			bezier[bezierHmid_A] = GetParameter( kParam_HMG );
+			bezier[bezierMidF_A] = ((pow(GetParameter( kParam_HMF )+0.1,3.0))*0.07)/overallscale;
+			bezier[bezierMidQ_A] = 0.251-(GetParameter( kParam_HMQ )*((bezier[bezierHmid_A]*0.125)+0.875)*0.25);
+			if (bezier[bezierHmid_A] > 0.0) bezier[bezierHmid_A] = sqrt((pow(bezier[bezierHmid_A],3.0)/bezier[bezierMidF_A])/bezier[bezierMidQ_A]);
+			bezier[bezierLow_A] = GetParameter( kParam_LSG );
+			bezier[bezierLowF_A] = (pow(GetParameter( kParam_LSF )+0.25,4.0)*0.00015)/overallscale;
+			bezier[bezierLowQ_A] = 0.1251-(GetParameter( kParam_LSQ )*((bezier[bezierLow_A]*0.125)+0.875)*0.125);
+			if (bezier[bezierLow_A] > 0.0) bezier[bezierLow_A] = sqrt((pow(bezier[bezierLow_A],3.0)/bezier[bezierLowF_A])/bezier[bezierLowQ_A]);
+			bezier[bezierMbpPad_A] = 1.0/fmin(1.0+bezier[bezierHigh_A]+bezier[bezierHmid_A]+bezier[bezierLow_A],1.0);
+			//MidBump EQs
+			bezier[bezierThresh_A] = pow(GetParameter( kParam_RAT )+0.6180339887498949,2.0)*1.6180339887498949;
+			bezier[bezierRatio_A] = pow(1.0-GetParameter( kParam_RAT ),1.6180339887498949);
+			//Dynamics3
+			bezier[bezierMore_A] = GetParameter( kParam_MOR )*10.0;
+			//TapeHack
+			bezier[bezierGainL_A] = pow(GetParameter( kParam_FAD ),2.0);
+			//Fader
+			//end expensive control calculations
+		} 
+		const double lerp = bezier[bezier_cycle]; //with this many controls we'll make temp variables
+		const double La = (1.0-lerp)*(1.0-lerp); const double Lb = 2.0*(1.0-lerp)*lerp; const double Lc = lerp*lerp;
+		//if newest update does not equal current state, THEN run bezier smoothing
+		if (bezier[bezierRetroB] != bezier[bezierRetroB_A]) bezier[bezierRetroB] = (bezier[bezierRetroB_B] + (bezier[bezierRetroB_C]*La) + (bezier[bezierRetroB_B]*Lb) + (bezier[bezierRetroB_A]*Lc))*0.5;
+		if (bezier[bezierHigh] != bezier[bezierHigh_A]) bezier[bezierHigh] = (bezier[bezierHigh_B] + (bezier[bezierHigh_C]*La) + (bezier[bezierHigh_B]*Lb) + (bezier[bezierHigh_A]*Lc))*0.5;
+		if (bezier[bezierHmid] != bezier[bezierHmid_A]) bezier[bezierHmid] = (bezier[bezierHmid_B] + (bezier[bezierHmid_C]*La) + (bezier[bezierHmid_B]*Lb) + (bezier[bezierHmid_A]*Lc))*0.5;
+		if (bezier[bezierLow] != bezier[bezierLow_A]) bezier[bezierLow] = (bezier[bezierLow_B] + (bezier[bezierLow_C]*La) + (bezier[bezierLow_B]*Lb) + (bezier[bezierLow_A]*Lc))*0.5;
+		if (bezier[bezierMbpPad] != bezier[bezierMbpPad_A]) bezier[bezierMbpPad] = (bezier[bezierMbpPad_B] + (bezier[bezierMbpPad_C]*La) + (bezier[bezierMbpPad_B]*Lb) + (bezier[bezierMbpPad_A]*Lc))*0.5;
+		if (bezier[bezierHighF] != bezier[bezierHighF_A]) bezier[bezierHighF] = (bezier[bezierHighF_B] + (bezier[bezierHighF_C]*La) + (bezier[bezierHighF_B]*Lb) + (bezier[bezierHighF_A]*Lc))*0.5;
+		if (bezier[bezierMidF] != bezier[bezierMidF_A]) bezier[bezierMidF] = (bezier[bezierMidF_B] + (bezier[bezierMidF_C]*La) + (bezier[bezierMidF_B]*Lb) + (bezier[bezierMidF_A]*Lc))*0.5;
+		if (bezier[bezierLowF] != bezier[bezierLowF_A]) bezier[bezierLowF] = (bezier[bezierLowF_B] + (bezier[bezierLowF_C]*La) + (bezier[bezierLowF_B]*Lb) + (bezier[bezierLowF_A]*Lc))*0.5;
+		if (bezier[bezierHighQ] != bezier[bezierHighQ_A]) bezier[bezierHighQ] = (bezier[bezierHighQ_B] + (bezier[bezierHighQ_C]*La) + (bezier[bezierHighQ_B]*Lb) + (bezier[bezierHighQ_A]*Lc))*0.5;
+		if (bezier[bezierMidQ] != bezier[bezierMidQ_A]) bezier[bezierMidQ] = (bezier[bezierMidQ_B] + (bezier[bezierMidQ_C]*La) + (bezier[bezierMidQ_B]*Lb) + (bezier[bezierMidQ_A]*Lc))*0.5;
+		if (bezier[bezierLowQ] != bezier[bezierLowQ_A]) bezier[bezierLowQ] = (bezier[bezierLowQ_B] + (bezier[bezierLowQ_C]*La) + (bezier[bezierLowQ_B]*Lb) + (bezier[bezierLowQ_A]*Lc))*0.5;
+		if (bezier[bezierThresh] != bezier[bezierThresh_A]) bezier[bezierThresh] = (bezier[bezierThresh_B] + (bezier[bezierThresh_C]*La) + (bezier[bezierThresh_B]*Lb) + (bezier[bezierThresh_A]*Lc))*0.5;
+		if (bezier[bezierRatio] != bezier[bezierRatio_A]) bezier[bezierRatio] = (bezier[bezierRatio_B] + (bezier[bezierRatio_C]*La) + (bezier[bezierRatio_B]*Lb) + (bezier[bezierRatio_A]*Lc))*0.5;
+		if (bezier[bezierMore] != bezier[bezierMore_A]) bezier[bezierMore] = (bezier[bezierMore_B] + (bezier[bezierMore_C]*La) + (bezier[bezierMore_B]*Lb) + (bezier[bezierMore_A]*Lc))*0.5;
+		if (bezier[bezierGainL] != bezier[bezierGainL_A]) bezier[bezierGainL] = (bezier[bezierGainL_B] + (bezier[bezierGainL_C]*La) + (bezier[bezierGainL_B]*Lb) + (bezier[bezierGainL_A]*Lc))*0.5;
+		//end Bezier control smoothing engine
+		
+		//begin RetroBass
+		rbSampleL = (rbSampleL * (1.0-bezier[bezierRetroB]))+(inputSampleL*bezier[bezierRetroB]);
+		if (fabs(rbSampleL)>1.18e-37) {
+			bip_delta = inputSampleL; //delta can be just local and re-used
+			inputSampleL *= rbSampleL*0.96;
+			inputSampleL = ((inputSampleL*inputSampleL) * -0.166666666666666)*(inputSampleL*inputSampleL) + inputSampleL;
+			inputSampleL /= rbSampleL*0.96;
+			bip[bip_drbLA] = bip_delta - inputSampleL; // these are derivatives: raw clip is position
+			bip[bip_drbLB] = bip[bip_prbLA]-bip[bip_drbLA]; bip[bip_prbLA] = bip[bip_drbLA];//velocity
+			bip[bip_drbLC] = bip[bip_prbLB]-bip[bip_drbLB]; bip[bip_prbLB] = bip[bip_drbLB];//acceleration
+			bip[bip_drbLD] = bip[bip_prbLC]-bip[bip_drbLC]; bip[bip_prbLC] = bip[bip_drbLC];//jerk
+			double bip_drbE = bip[bip_prbLD]-bip[bip_drbLD]; bip[bip_prbLD] = bip[bip_drbLD];//snap
+			inputSampleL *= (1.0+(fabs(bip[bip_drbLC])*0.0618)+(fabs(bip[bip_drbLD])*-0.05982)+(fabs(bip_drbE)*0.0206));
+		}
+		inputSampleL -= rbSampleL*0.92;
+		//end RetroBass
+		
+		//begin Trim
+		if (bezier[bezierMore] != 1.0) {inputSampleL *= bezier[bezierMore];}
+		//end Trim
+		
+		//begin Dynamics4
+		double dryCompL = inputSampleL;
+		inputSampleL *= (bezComp[bez_comp]/bezier[bezierThresh]);
+		double ctrl = fmin(highestSample*bezier[bezierMore],sqrt(bezier[bezierThresh])*bezComp[bez_comp]*0.6180339887498949);
+		bezComp[bez_min] = fmax(bezComp[bez_min]-sloRez,ctrl);
+		bezComp[bez_Ctrl] += (bezComp[bez_min] * bezRez);
+		bezComp[bez_cycle] += bezRez;
+		if (bezComp[bez_cycle] > bezTrim) {bezComp[bez_cycle] = 0.0;
+			bezComp[bez_C] = bezComp[bez_B]; bezComp[bez_B] = bezComp[bez_A];
+			bezComp[bez_A] = bezComp[bez_Ctrl]; bezComp[bez_Ctrl] = 0.0;}
+		double X = bezComp[bez_cycle];
+		bezComp[bez_comp] = bezComp[bez_B]+(bezComp[bez_C]*(1.0-X)*(1.0-X))+(bezComp[bez_B]*2.0*(1.0-X)*X)+(bezComp[bez_A]*X*X);
+		bezComp[bez_comp] = ((1.0-(fmin(bezComp[bez_comp],0.9999))));
+		inputSampleL = inputSampleL*(1.0-bezier[bezierRatio])*bezComp[bez_comp]*bezier[bezierThresh];
+		inputSampleL += dryCompL*bezier[bezierRatio]*(1.0-(bezComp[bez_comp]*(1.0-bezier[bezierRatio])));
+		//end Dynamics4
+		
+		//begin TapeHack
+		inputSampleL *= bezier[bezierMore];
+		bip_delta = inputSampleL; //delta can be just local and re-used
+		inputSampleL = fmax(fmin(inputSampleL,2.305929007734908),-2.305929007734908);
+		double addtwo = inputSampleL * inputSampleL;
+		double empower = inputSampleL * addtwo; // inputSample to the third power
+		inputSampleL -= (empower / 6.0);
+		empower *= addtwo; // to the fifth power
+		inputSampleL += (empower / 69.0);
+		empower *= addtwo; //seventh
+		inputSampleL -= (empower / 2530.08);
+		empower *= addtwo; //ninth
+		inputSampleL += (empower / 224985.6);
+		empower *= addtwo; //eleventh
+		inputSampleL -= (empower / 9979200.0f);
+		//this is a degenerate form of a Taylor Series to approximate sin()
+		bip[bip_dvAA] = bip_delta - inputSampleL; // these are derivatives: raw clip is position
+		bip[bip_dvAB] = bip[bip_pvAA]-bip[bip_dvAA]; bip[bip_pvAA] = bip[bip_dvAA];//velocity
+		bip[bip_dvAC] = bip[bip_pvAB]-bip[bip_dvAB]; bip[bip_pvAB] = bip[bip_dvAB];//acceleration
+		bip[bip_dvAD] = bip[bip_pvAC]-bip[bip_dvAC]; bip[bip_pvAC] = bip[bip_dvAC];//jerk
+		double bip_dvE = bip[bip_pvAD]-bip[bip_dvAD]; bip[bip_pvAD] = bip[bip_dvAD];//snap
+		inputSampleL *= (1.0+(fabs(bip[bip_dvAC])*0.0618)+(fabs(bip[bip_dvAD])*-0.05982)+(fabs(bip_dvE)*0.0206));
+		//end TapeHack
+		
+		//begin MidBump
+		double mbpSample = inputSampleL; //we need a clean reference
+		inputSampleL *= bezier[bezierMbpPad];
+		if (oversample) {
+			mbp[mbp_highNL] = bezier[bezierHighF]*mbp[mbp_highOL] + mbp[mbp_highNL];
+			mbp[mbp_highOL] = bezier[bezierHighF]*(bezier[bezierHighQ]*(mbp[mbp_highLastL]+mbpSample)*0.5)-mbp[mbp_highNL]-(bezier[bezierHighQ]*mbp[mbp_highOL]) + mbp[mbp_highOL];
+			mbp[mbp_highAL] = 0.5*mbp[mbp_highAL] + mbp[mbp_highOL];
+			mbp[mbp_highBL] = 0.5*mbp[mbp_highBL] + mbp[mbp_highAL];
+			mbp[mbp_highCL] = 0.5*mbp[mbp_highCL] + mbp[mbp_highBL];
+			mbp[mbp_highLastL] = mbpSample;
+		}
+		mbp[mbp_highNL] = bezier[bezierHighF]*mbp[mbp_highOL] + mbp[mbp_highNL];
+		mbp[mbp_highOL] = bezier[bezierHighF]*(bezier[bezierHighQ]*mbpSample)-mbp[mbp_highNL]-(bezier[bezierHighQ]*mbp[mbp_highOL]) + mbp[mbp_highOL];
+		mbp[mbp_highAL] = 0.5*mbp[mbp_highAL] + mbp[mbp_highOL];
+		mbp[mbp_highBL] = 0.5*mbp[mbp_highBL] + mbp[mbp_highAL];
+		mbp[mbp_highCL] = 0.5*mbp[mbp_highCL] + mbp[mbp_highBL];
+		inputSampleL = mbp[mbp_highCL]*bezier[bezierHigh] + inputSampleL;
+		mbp[mbp_midNL] = bezier[bezierMidF]*mbp[mbp_midOL] + mbp[mbp_midNL]; //mid peak
+		mbp[mbp_midOL] = bezier[bezierMidF]*(bezier[bezierMidQ]*mbpSample)-mbp[mbp_midNL]-(bezier[bezierMidQ]*mbp[mbp_midOL]) + mbp[mbp_midOL];
+		mbp[mbp_midAL] = 0.5*mbp[mbp_midAL] + mbp[mbp_midOL];
+		mbp[mbp_midBL] = 0.5*mbp[mbp_midBL] + mbp[mbp_midAL];
+		mbp[mbp_midCL] = 0.5*mbp[mbp_midCL] + mbp[mbp_midBL];
+		mbp[mbp_midDL] = 0.5*mbp[mbp_midDL] + mbp[mbp_midCL];
+		inputSampleL = mbp[mbp_midDL]*bezier[bezierHmid] + inputSampleL;
+		mbp[mbp_lowNL] = bezier[bezierLowF]*mbp[mbp_lowOL] + mbp[mbp_lowNL]; //low peak
+		mbp[mbp_lowOL] = bezier[bezierLowF]*(bezier[bezierLowQ]*mbpSample)-mbp[mbp_lowNL]-(bezier[bezierLowQ]*mbp[mbp_lowOL]) + mbp[mbp_lowOL];
+		mbp[mbp_lowAL] = 0.5*mbp[mbp_lowAL] + mbp[mbp_lowOL];
+		mbp[mbp_lowBL] = 0.5*mbp[mbp_lowBL] + mbp[mbp_lowAL];
+		mbp[mbp_lowCL] = 0.5*mbp[mbp_lowCL] + mbp[mbp_lowBL];
+		mbp[mbp_lowDL] = 0.5*mbp[mbp_lowDL] + mbp[mbp_lowCL];
+		mbp[mbp_lowEL] = 0.5*mbp[mbp_lowEL] + mbp[mbp_lowDL];
+		inputSampleL = mbp[mbp_lowEL]*bezier[bezierLow] + inputSampleL;
+		//end MidBump
+		
+		inputSampleL *= bezier[bezierGainL];
+		//applies pan section, and smoothed fader gain
+		
+        if (pluginMode <= 0.5) {
+            double dryL = inputSampleL;
+            if (inputSampleL > 1.0) inputSampleL = 1.0;
+            else if (inputSampleL > 0.0) inputSampleL = -expm1((log1p(-inputSampleL) * 1.618033988749895));
+            if (inputSampleL < -1.0) inputSampleL = -1.0;
+            else if (inputSampleL < 0.0) inputSampleL = expm1((log1p(inputSampleL) * 1.618033988749895));
+			bip[bip_dvLA] = dryL - inputSampleL; // these are derivatives: raw clip is position
+			bip[bip_dvLB] = bip[bip_pvLA]-bip[bip_dvLA]; bip[bip_pvLA] = bip[bip_dvLA];//velocity
+			bip[bip_dvLC] = bip[bip_pvLB]-bip[bip_dvLB]; bip[bip_pvLB] = bip[bip_dvLB];//acceleration
+			bip[bip_dvLD] = bip[bip_pvLC]-bip[bip_dvLC]; bip[bip_pvLC] = bip[bip_dvLC];//jerk
+			double bip_dvE = bip[bip_pvLD]-bip[bip_dvLD]; bip[bip_pvLD] = bip[bip_dvLD];//snap
+			inputSampleL *= (1.0+(fabs(bip[bip_dvLC])*0.0618)+(fabs(bip[bip_dvLD])*-0.05982)+(fabs(bip_dvE)*0.0206));
+			
+            if (pluginMode > 0.0f) {
+                inputSampleL = (inputSampleL*(1.0-(pluginMode*2.0)))+(dryL*(pluginMode*2.0));
+            }
+        } //engage pluginMode, channel version
+		
+		//begin 32 bit floating point dither
+		int expon; frexpf((float)inputSampleL, &expon);
+		fpdL ^= fpdL << 13; fpdL ^= fpdL >> 17; fpdL ^= fpdL << 5;
+		inputSampleL += ((double(fpdL)-uint32_t(0x7fffffff)) * 3.553e-44l * pow(2,expon+62));
+		//end 32 bit floating point dither
+		
+		*destP = inputSampleL;
+		
+		sourceP += inNumChannels; destP += inNumChannels;
+	}
+}
+

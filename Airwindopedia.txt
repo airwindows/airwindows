@@ -19,7 +19,7 @@ Brightness: Air4, Air3, Slew4, PlatinumSlew, DeBess, GoldenSlew, Sinew, SlewSoni
 
 Clipping: ADClip9, ClipOnly3, ADClip8, ClipOnly2, ClipSoftly, OneCornerClip, ADClip7, AQuickVoiceClip, ClipOnly, FinalClip
 
-Consoles: Console9Buss, Console9Channel, ConsoleLABuss, ConsoleLAChannel, ConsoleMCBuss, ConsoleMCChannel, ConsoleMDBuss, ConsoleMDChannel, Console8LiteChannel, Console8LiteBuss, Console8BussHype, Console8BussIn, Console8BussOut, Console8ChannelHype, Console8ChannelIn, Console8ChannelOut, Console8SubHype, Console8SubIn, Console8SubOut, Console0Channel, Console0Buss, PurestConsole3Buss, PurestConsole3Channel, PurestConsole2Buss, PurestConsole2Channel, Console7Buss, Console7Channel, Console7Cascade, Console7Crunch, PurestConsoleBuss, PurestConsoleChannel,Console6Buss, Console6Channel, PDBuss, PDChannel, Console5Buss, Console5Channel, Console5DarkCh, C5RawBuss, C5RawChannel, AtmosphereBuss, AtmosphereChannel, Console4Buss, Console4Channel, EveryConsole
+Consoles: PurestConsole4, Console9Buss, Console9Channel, ConsoleLABuss, ConsoleLAChannel, ConsoleMCBuss, ConsoleMCChannel, ConsoleMDBuss, ConsoleMDChannel, Console8LiteChannel, Console8LiteBuss, Console8BussHype, Console8BussIn, Console8BussOut, Console8ChannelHype, Console8ChannelIn, Console8ChannelOut, Console8SubHype, Console8SubIn, Console8SubOut, Console0Channel, Console0Buss, PurestConsole3Buss, PurestConsole3Channel, PurestConsole2Buss, PurestConsole2Channel, Console7Buss, Console7Channel, Console7Cascade, Console7Crunch, PurestConsoleBuss, PurestConsoleChannel,Console6Buss, Console6Channel, PDBuss, PDChannel, Console5Buss, Console5Channel, Console5DarkCh, C5RawBuss, C5RawChannel, AtmosphereBuss, AtmosphereChannel, Console4Buss, Console4Channel, EveryConsole
 
 Distortion: Distortion, Edge, Dirt, Mackity, Density3, ZOutputStage, Density2, Zoom, Density, Drive, Loud, Hard Vacuum, HighImpact, MultiBandDistortion
 
@@ -4963,6 +4963,20 @@ I must add, however, that while this is interesting (a precursor to PurestSatura
 So be aware, PurestConsole3 is one of those experimental ones. So long as you keep the levels down, it's a very CPU-efficient way to fool with Console summing even at high oversamplings (or just use minimalist processing). But it can't handle excess gain.
 
 Have fun, and I'll keep new stuff coming as well as I can!
+
+############ PurestConsole4 is the essence of Airwindows Console.
+
+How do you improve the simplest possible form of Console, a simple sin()/asin() pair that predistorts, then undistorts, each channel so the sounds come out unaltered (not even aliasing!) but the way they combine is Console-ized?
+
+PurestConsole4 is the answer to that. It starts by using Longhand (or the asin() version of it) for all the processing, running at long double resolution. On top of that, the same derivative distortion-product processing I've used in Weave and the unreleased new version of TapeHack is in place on both the saturation and anti-saturation stages, even though the saturation is so very soft that there's hardly anything for it to work with. Doesn't matter, doing it anyway, there's no limit to how far to push this one.
+
+Finally, rather than use ordinary forms of zipper-noise reduction, it's got the Smooth control… which means it's Bezier splines doing the transitions between settings. The default setting of 0.5 is fast enough to respond to everything but slow enough to catch any zippering, but you can keep turning up Smooth until every control motion is slowed to imperceptibilty: the way the splines work, you don't abruptly switch over to a control motion, you fade in and out of any control-shift no matter how small. When an Airwindows plugin says 'smooth' on a control, it really really means it.
+
+Except there's one final detail: when you see Channel | Buss (or Cha|Bus on a retro VST2) on an Airwindows Console plugin, it means the one plugin can do either thing, set it to what you need. But ALSO you can set it to the exact middle for a bypass where only the tone shaping (or here, the smoothed fader and pan) are in play. And then also also, it gives you an alternate way to fade. To pull back the level, you can turn the fader down, and that's normal. Or, if you sneakily lower the Channel control to be closer to 0.5, what you're doing is a subtle dry/wet between what Channel is supposed to do, and bypassing it. And when Channel is distorting… you're manipulating Console itself to have a subtly different transfer function that leans in the direction of the buss processing, meaning it's anti-distorting… and that drops things back in the stereo picture. So you have the fader option for make thing quieter… and the extra option of quieter and a bit farther back in the image.
+
+The same works on the buss, but it reduces the amount of glue and Console effect when you use that to bring stuff forward. But for a very subtle effect on the whole texture of the track? It's there for you if that's what works in your situation.
+
+There's several people eagerly awaiting PurestConsole4. You're welcome to join them, except the wait is over, here you are :)
 
 ############ PurestDrive is the magic saturation plugin of subtlety and French House tone.
 
